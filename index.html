@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎉 Mi Bingo</title>
+<link href="https://fonts.googleapis.com/css2?family=Boogaloo&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --amarillo: #FFD93D;
+    --rosa: #FF6B9D;
+    --azul: #4ECDC4;
+    --verde: #6BCB77;
+    --naranja: #FF9F1C;
+    --morado: #C77DFF;
+    --rojo: #FF4D4D;
+    --crema: #FFF8E7;
+    --cafe: #8B5E3C;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--crema);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px;
+    background-image:
+      radial-gradient(circle at 10% 20%, rgba(255,107,157,0.15) 0%, transparent 40%),
+      radial-gradient(circle at 90% 80%, rgba(78,205,196,0.15) 0%, transparent 40%),
+      radial-gradient(circle at 50% 50%, rgba(255,217,61,0.1) 0%, transparent 60%);
+    overflow-x: hidden;
+  }
+
+  /* Confetti decorativo */
+  body::before {
+    content: '⭐🌈🎈🌟💫🎀🦋🌸🍭🎠';
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    font-size: 1.5rem;
+    letter-spacing: 2.5rem;
+    opacity: 0.12;
+    pointer-events: none;
+    word-break: break-all;
+    line-height: 3rem;
+    z-index: 0;
+  }
+
+  .titulo-wrap {
+    position: relative;
+    text-align: center;
+    margin-bottom: 8px;
+    z-index: 1;
+  }
+
+  .titulo {
+    font-family: 'Boogaloo', cursive;
+    font-size: clamp(2.8rem, 8vw, 5rem);
+    color: var(--rojo);
+    text-shadow:
+      4px 4px 0 var(--amarillo),
+      7px 7px 0 var(--naranja);
+    letter-spacing: 2px;
+    line-height: 1;
+    animation: wiggle 3s ease-in-out infinite;
+  }
+
+  @keyframes wiggle {
+    0%, 100% { transform: rotate(-1deg); }
+    50% { transform: rotate(1deg); }
+  }
+
+  .subtitulo {
+    font-family: 'Boogaloo', cursive;
+    font-size: 1.1rem;
+    color: var(--cafe);
+    letter-spacing: 1px;
+    margin-top: 4px;
+    opacity: 0.75;
+  }
+
+  /* Tablero */
+  .tablero-wrap {
+    position: relative;
+    z-index: 1;
+    margin: 10px 0;
+  }
+
+  .tablero {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    padding: 18px;
+    background: white;
+    border-radius: 24px;
+    border: 5px solid var(--naranja);
+    box-shadow:
+      0 0 0 3px var(--amarillo),
+      0 12px 40px rgba(0,0,0,0.18);
+    position: relative;
+  }
+
+  /* Colores de borde para cada columna */
+  .celda:nth-child(4n+1) { --color-borde: var(--rosa); }
+  .celda:nth-child(4n+2) { --color-borde: var(--azul); }
+  .celda:nth-child(4n+3) { --color-borde: var(--verde); }
+  .celda:nth-child(4n+4) { --color-borde: var(--morado); }
+
+  .celda {
+    width: clamp(90px, 17vw, 125px);
+    height: clamp(90px, 17vw, 125px);
+    border-radius: 16px;
+    border: 4px solid var(--color-borde);
+    background: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    box-shadow: 0 4px 0 var(--color-borde);
+    user-select: none;
+  }
+
+  .celda:hover {
+    transform: translateY(-3px) scale(1.04);
+    box-shadow: 0 7px 0 var(--color-borde);
+  }
+
+  .celda:active {
+    transform: translateY(2px);
+    box-shadow: 0 2px 0 var(--color-borde);
+  }
+
+  /* Imagen dentro de la celda */
+  .celda img {
+    width: 88%;
+    height: 88%;
+    object-fit: contain;
+    display: block;
+    border-radius: 10px;
+    pointer-events: none;
+  }
+
+  /* Placeholder sin imagen */
+  .celda .placeholder {
+    font-size: 2.2rem;
+    opacity: 0.3;
+    pointer-events: none;
+    transition: opacity 0.2s;
+  }
+
+  /* Frijolito overlay */
+  .frijolito {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0,0,0,0.35);
+    border-radius: 12px;
+    font-size: clamp(2.5rem, 7vw, 3.8rem);
+    animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) both;
+    z-index: 2;
+  }
+
+  @keyframes popIn {
+    0%   { transform: scale(0) rotate(-20deg); opacity: 0; }
+    70%  { transform: scale(1.2) rotate(5deg); }
+    100% { transform: scale(1) rotate(0deg); opacity: 1; }
+  }
+
+  .frijolito span {
+    filter: drop-shadow(0 3px 6px rgba(0,0,0,0.5));
+    animation: float 2s ease-in-out infinite;
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-5px); }
+  }
+
+  /* Botón reiniciar */
+  .btn-reiniciar {
+    font-family: 'Boogaloo', cursive;
+    font-size: 1.4rem;
+    color: white;
+    background: linear-gradient(145deg, var(--rojo), var(--rosa));
+    border: none;
+    border-radius: 50px;
+    padding: 14px 40px;
+    cursor: pointer;
+    box-shadow: 0 6px 0 #c0002a, 0 10px 20px rgba(255,77,77,0.35);
+    transition: all 0.15s ease;
+    letter-spacing: 1px;
+    margin-top: 14px;
+    z-index: 1;
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .btn-reiniciar:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 9px 0 #c0002a, 0 14px 25px rgba(255,77,77,0.4);
+  }
+
+  .btn-reiniciar:active {
+    transform: translateY(3px);
+    box-shadow: 0 3px 0 #c0002a;
+  }
+
+  /* Instrucción */
+  .instruccion {
+    font-size: 0.95rem;
+    color: var(--cafe);
+    opacity: 0.8;
+    margin-top: 6px;
+    text-align: center;
+    z-index: 1;
+    position: relative;
+    font-weight: 700;
+  }
+
+  /* Explosión de victoria */
+  .victoria-msg {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.55);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+  }
+
+  .victoria-msg.visible {
+    display: flex;
+    animation: fadeIn 0.4s ease both;
+  }
+
+  @keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
+
+  .victoria-box {
+    background: white;
+    border-radius: 32px;
+    padding: 40px 60px;
+    text-align: center;
+    border: 6px solid var(--amarillo);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    animation: bounceIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) both;
+  }
+
+  @keyframes bounceIn {
+    0% { transform: scale(0.5); }
+    100% { transform: scale(1); }
+  }
+
+  .victoria-titulo {
+    font-family: 'Boogaloo', cursive;
+    font-size: 3.5rem;
+    color: var(--rojo);
+    text-shadow: 3px 3px 0 var(--amarillo);
+    line-height: 1;
+  }
+
+
+
+  @keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  }
+
+  .btn-cerrar {
+    font-family: 'Boogaloo', cursive;
+    font-size: 1.3rem;
+    color: white;
+    background: var(--verde);
+    border: none;
+    border-radius: 50px;
+    padding: 12px 36px;
+    cursor: pointer;
+    box-shadow: 0 5px 0 #3a8a44;
+    margin-top: 20px;
+    transition: all 0.15s ease;
+  }
+
+  .btn-cerrar:hover { transform: translateY(-2px); }
+  .btn-cerrar:active { transform: translateY(2px); box-shadow: 0 2px 0 #3a8a44; }
+</style>
+</head>
+<body>
+
+<div class="titulo-wrap">
+  <div class="titulo">🎲 BINGO 🎲</div>
+  <div class="subtitulo">TAP EACH IMAGE TO PLACE YOUR BEAN!</div>
+</div>
+
+<div class="tablero-wrap">
+  <div class="tablero" id="tablero"></div>
+</div>
+
+
+
+<button class="btn-reiniciar" onclick="reiniciar()">
+  🔄 Reset
+</button>
+
+
+
+<script>
+  // ══════════════════════════════════════════════════
+  // PERSONALIZA AQUÍ: pon las URLs de tus imágenes
+  // (deben ser 16 imágenes, una por cada cuadro)
+  // Si dejas una vacía (""), aparecerá un ícono de imagen
+  // ══════════════════════════════════════════════════
+  const imagenes = [
+    "1.png", "7.png", "14.png", "19.png",
+    "22.png", "25.png", "28.png", "33.png",
+    "36.png", "37.png", "41.png", "44.png",
+   "4.png", "11.png", "30.png", "40.png"
+  ];
+
+  // Emoji del frijolito (puedes cambiarlo)
+  const FRIJOLITO = '<img src="frijol.png" style="width:30%;height:30%;object-fit:contain;">';
+
+  const marcados = new Array(16).fill(false);
+
+  function construirTablero() {
+    const tablero = document.getElementById('tablero');
+    tablero.innerHTML = '';
+
+    for (let i = 0; i < 16; i++) {
+      const celda = document.createElement('div');
+      celda.className = 'celda';
+      celda.dataset.index = i;
+
+      if (imagenes[i]) {
+        const img = document.createElement('img');
+        img.src = imagenes[i];
+        img.alt = `Imagen ${i + 1}`;
+        img.onerror = () => { img.style.display = 'none'; mostrarPlaceholder(celda); };
+        celda.appendChild(img);
+      } else {
+        mostrarPlaceholder(celda);
+      }
+
+      if (marcados[i]) {
+        const frijolito = document.createElement('div');
+        frijolito.className = 'frijolito';
+        frijolito.innerHTML = `<span>${FRIJOLITO}</span>`;
+        celda.appendChild(frijolito);
+      }
+
+      celda.addEventListener('click', () => toggleMarca(i, celda));
+      tablero.appendChild(celda);
+    }
+  }
+
+  function mostrarPlaceholder(celda) {
+    const ph = document.createElement('div');
+    ph.className = 'placeholder';
+    ph.textContent = '🖼️';
+    celda.appendChild(ph);
+  }
+
+  function toggleMarca(i, celda) {
+    marcados[i] = !marcados[i];
+
+    const existente = celda.querySelector('.frijolito');
+    if (marcados[i]) {
+      if (!existente) {
+        const frijolito = document.createElement('div');
+        frijolito.className = 'frijolito';
+        frijolito.innerHTML = `<span>${FRIJOLITO}</span>`;
+        celda.appendChild(frijolito);
+      }
+    } else {
+      if (existente) existente.remove();
+    }
+
+    
+  }
+
+  
+
+  function reiniciar() {
+    marcados.fill(false);
+    construirTablero();
+    document.getElementById('victoriaMsg').classList.remove('visible');
+  }
+
+  function cerrarVictoria() {
+    document.getElementById('victoriaMsg').classList.remove('visible');
+  }
+
+  construirTablero();
+</script>
+</body>
+</html>
